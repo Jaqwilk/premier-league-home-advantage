@@ -1,6 +1,14 @@
 # Home advantage in the Premier League
 
+**Topic 9 · Introduction to Python and Machine Learning · Natan, Yehor and Adam**
+
+[Open the live Streamlit app](https://premier-league-home-advantage.streamlit.app/) · [Presentation guide](PRESENTATION.md) · [Keras notebook](keras_part.ipynb)
+
+Across 2,660 games the home side won 43.4% and the away side won 32.9%. In the final season, the selected logistic model got one more call right than the market but had slightly larger probability error. We found no convincing advantage over market prices.
+
 ## Research plan before analysis
+
+The [initial plan](https://github.com/Jaqwilk/premier-league-home-advantage/commit/0f81a80e11a411132417b3859e5badddc019d68c) was committed locally on 18 December 2026 before the data analysis.
 
 **Question.** Do home teams win more often than away teams? Can a simple model using recent form forecast a home win more accurately than the pre-match betting market?
 
@@ -9,3 +17,68 @@
 **Data plan.** Use the English Premier League (E0) season files from Football-Data.co.uk. Aim for 2019/20 through 2025/26, including the disrupted 2020/21 season. Check fixture counts, dates, duplicates, scores, results and three-way pre-match prices. Use the latest complete season for testing and all earlier seasons for training.
 
 **Evaluation.** Compare a constant baseline, implied market probabilities adjusted for margin, and logistic regression using odds, form or both. Use Brier score as the primary measure of probability error and accuracy at 50% as a secondary measure. Keep test matches out of model selection. Use a chi-square test for three equally common outcomes and a paired t-test for goals at a 5% significance level.
+
+## Run the project
+
+On Windows with Python 3.12, extract the ZIP and double-click **Start project.cmd**. The first run installs the web packages in a local virtual environment. For a manual start, run these commands from the project folder in a Python 3.12 environment.
+
+```bash
+python -m pip install -r requirements.txt
+python -m streamlit run app.py
+```
+
+The app uses local CSV files and saved results. No account or API key is needed to run it. Community Cloud uses the main branch, app.py and Python 3.12.
+
+To reproduce the network locally, install TensorFlow and a notebook kernel in the same environment with `python -m pip install tensorflow==2.22.0 keras==3.16.0 ipykernel`. Open the notebook in VS Code or Jupyter, select that environment and run all cells from the project root. Alternatively, upload the notebook, tools.py and data folder to Colab. The notebook saves the curve, JSON scores and model in results/. Small numerical differences are possible across machines. The app never imports TensorFlow.
+
+## Data and checks
+
+We downloaded the original E0 files from [Football-Data](https://www.football-data.co.uk/englandm.php) on 18 December 2026. Each link below retrieves one season. The data folder keeps the original files unchanged, including unused columns. The provider's [field definitions](https://www.football-data.co.uk/notes.txt) and [coverage notes](https://www.football-data.co.uk/data.php) explain closing odds and changes in bookmaker coverage.
+
+- [2019/20](https://www.football-data.co.uk/mmz4281/1920/E0.csv) · data/E0_1920.csv · 380 games
+- [2020/21](https://www.football-data.co.uk/mmz4281/2021/E0.csv) · data/E0_2021.csv · 380 games
+- [2021/22](https://www.football-data.co.uk/mmz4281/2122/E0.csv) · data/E0_2122.csv · 380 games
+- [2022/23](https://www.football-data.co.uk/mmz4281/2223/E0.csv) · data/E0_2223.csv · 380 games
+- [2023/24](https://www.football-data.co.uk/mmz4281/2324/E0.csv) · data/E0_2324.csv · 380 games
+- [2024/25](https://www.football-data.co.uk/mmz4281/2425/E0.csv) · data/E0_2425.csv · 380 games
+- [2025/26](https://www.football-data.co.uk/mmz4281/2526/E0.csv) · data/E0_2526.csv · 380 games
+
+The nine fields used are date, home and away club, full-time goals for each side, result and three average closing prices (AvgCH, AvgCD, AvgCA). We chose market averages to avoid relying on a single bookmaker. The panel of bookmakers can change. In particular, the provider reports a change in Pinnacle coverage in 2025.
+
+The shared load_data function in tools.py parses dates, trims text, sorts each season and checks duplicates, missing fields, prices, goals and results. All rows passed. The test suite checks every possible home–away pairing. The optional [OpenFootball](https://github.com/openfootball/football.json) comparison matched all dates, clubs and full-time scores. It does not check odds. During this check an AI-generated script failed because some 2025/26 scores are lists, while others are objects containing a full-time field. The revised check handles both.
+
+- Run `python -m unittest -v` for schedule, information leakage, model and app tests.
+- Run `python check_data.py` for the independent online comparison.
+
+## What we found
+
+Home teams won 1,155 games, visitors won 876 and 629 ended level. A chi-square test rejects equal proportions (χ² = 156.21, p = 1.20e-34). A paired t-test rejects zero mean goal difference (t = 6.43, p = 1.54e-10). The mean was 1.551 home goals versus 1.314 away. Teams appear repeatedly, so match independence is an approximation. In 2020/21 visitors won nine more games even though hosts scored four more goals. The [Premier League's discussion of crowd restrictions](https://www.premierleague.com/en/news/2165807) provides context. All counts here come from individual CSV results.
+
+## How we forecast
+
+A home win is 1. A draw or an away win is 0. For a match with prices H, D and A, the market home probability is (1/H) divided by (1/H + 1/D + 1/A). We use its log odds as the input to logistic regression. Recent form is the difference in points per game over each club's previous five league fixtures in that season. Use all prior matches if fewer than five exist and one point before the first game. Results update form only after the prediction. Current goals, shots and cards are excluded.
+
+The first five seasons train the three candidates. The 2024/25 validation Brier scores were 0.202964 for odds, 0.231612 for form and 0.203115 for both. We selected odds only, then refitted all models through 2024/25. The final test uses the 380 matches of 2025/26. The Keras notebook uses eight tanh units and one sigmoid unit, selects the epoch on validation loss and refits on the same 2,280 games. The app reads its saved results.
+
+| Forecast | Brier ↓ | Accuracy at 50% |
+|---|---:|---:|
+| Dummy training rate | 0.244655 | 57.37% |
+| Average closing market | 0.215140 | 63.16% |
+| Logistic, odds only | 0.215201 | 63.42% |
+| Logistic, form only | 0.240569 | 58.16% |
+| Logistic, odds and form | 0.215084 | 62.63% |
+| Keras, odds only | 0.215810 | 63.16% |
+
+The combined model had the lowest test error, just 0.000056 below the market. The selected logistic model and the combined model both outperformed Keras on Brier score. A more flexible network had only the market forecast to work with. Five-game form ignores opponent quality. One league and one test season limit generalisation. Forecast quality alone cannot establish betting profits.
+
+## Team and responsibilities
+
+Natan selected Topic 9 and coordinated the repository and deployment with AI assistance. AI assisted with data collection, code, tests, documentation and model training. The proposed review and presentation split is below. Individual contributions should be recorded here by the team as they complete their own work.
+
+| Team member | Review and presentation assignment |
+|---|---|
+| Natan | Question, sources, cleaning and app setup |
+| Yehor | Charts, statistical tests and forecast evaluation |
+| Adam | Keras, live prediction and limitations |
+
+Everyone should be able to explain each section. See the [rehearsal guide](PRESENTATION.md) for questions and a demo.

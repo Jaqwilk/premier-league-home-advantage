@@ -67,6 +67,8 @@ st.header("02   Our data")
 st.write("We joined seven complete [Football-Data.co.uk](https://www.football-data.co.uk/englandm.php) "
          "Premier League files. Each season contains 380 fixtures, with every pair of clubs "
          "playing once at each ground. All 2,660 matches passed the checks.")
+st.caption("We cross-checked the clubs, dates and scores against [OpenFootball](https://github.com/openfootball/football.json). "
+           "All 2,660 fixtures matched. Prices come from Football-Data alone.")
 with st.expander("Inspect the data and cleaning steps"):
     st.write("The files have different bookmaker columns. We kept nine common fields, "
              "parsed day-first dates and sorted matches before calculating form. We checked "
@@ -186,7 +188,7 @@ st.markdown("""
 - **Data limits.** We followed one league. Teams play repeatedly, so the independence assumption behind the tests is an approximation.
 - **Model limits.** Five games ignore opponent strength. Market prices can change right up to kick-off. One held-out season cannot establish profitability.
 - **Surprise.** In 2020/21 home teams scored more goals overall but won fewer matches than visitors.
-- **AI check.** The first AI data check counted rows and missing odds. A duplicate replacing a missing fixture would still give 380 rows. We added a check for unique home–away pairs.
+- **AI check.** Our AI-assisted cross-check expected an `ft` field in every score. It failed on a 2025/26 draw stored as `[0, 0]`. We inspected the record, handled both formats and ran the check again.
 - **Next step.** Repeat the forecast on several successive test seasons and compare the size and direction of the errors.
 """)
 st.caption("Educational analysis only · Natan, Yehor and Adam · Introduction to Python and Machine Learning")
