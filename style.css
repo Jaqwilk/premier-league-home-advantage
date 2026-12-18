@@ -1,0 +1,24 @@
+/* The small football pitch is drawn with CSS so the page works offline. */
+.block-container {max-width: 1080px; padding-top: 3.8rem; padding-bottom: 4rem;}
+.banner {position:relative; overflow:hidden; background:linear-gradient(115deg,#082C37,#08534B);
+         padding:clamp(22px,4vw,48px); border-radius:20px; color:white;}
+.banner small {letter-spacing:.16em; font-weight:700; color:#A0F2CD;}
+.banner h1 {font-size:clamp(36px,5vw,62px); color:white; line-height:1.04;
+            letter-spacing:-.05em; padding:20px 0;}
+.banner em {font-style:normal; color:#9AF1C5;}
+.pitch {position:absolute; width:34%; height:76%; right:4%; top:12%;
+        border:2px solid #8CE8BE99; border-radius:3px;
+        background:repeating-linear-gradient(90deg,#97FFCE0B 0 10%,transparent 10% 20%);}
+.pitch:before,.pitch:after {content:""; position:absolute; width:16%; height:54%;
+        top:23%; border:2px solid #8CE8BE99;}
+.pitch:before {left:-2px;} .pitch:after {right:-2px;}
+.pitch i {position:absolute; height:100%; width:2px; left:50%; background:#8CE8BE99;}
+.pitch b {position:absolute; left:50%; top:50%; width:23%; aspect-ratio:1;
+          transform:translate(-50%,-50%); border:2px solid #8CE8BE99; border-radius:50%;}
+.pitch span {position:absolute; left:50%; top:50%; width:10px; height:10px;
+             transform:translate(-40%,-50%); background:white; border-radius:50%;
+             box-shadow:50px 35px #A0F2CD,76px -40px #A0F2CD,-60px 23px #FFBF95,-35px -45px #FFBF95;}
+h2 {letter-spacing:-.035em;}
+[data-testid="stMetric"] {background:#EFF5F1; border-radius:13px; padding:15px;}
+[data-testid="stMetricValue"] {font-weight:700; color:#075A49;}
+@media(max-width:740px){.pitch{display:none;} .banner small{font-size:11px;}}

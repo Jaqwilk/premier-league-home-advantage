@@ -1,4 +1,4 @@
-﻿"""Shared data preparation and models for the app and the Keras notebook."""
+"""Shared data preparation and models for the app and the Keras notebook."""
 from pathlib import Path
 
 import numpy as np
