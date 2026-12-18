@@ -16,3 +16,9 @@ Each season included 380 matches, giving a total of 2,660 matches.
 Home teams won more matches than away teams in six of the seven seasons.
 The highest home win percentage was 48.4% in 2022/23, while the lowest was 37.9% in 2020/21.
 Overall, home teams won 43.4% of all matches, which suggests that playing at home gave teams an advantage.
+
+## 2. The 2020/21 Season
+
+In 2020/21, away teams won 153 matches and home teams won 144. It was the only season in our study when away teams won more often. Home teams scored only four more goals than away teams across all 380 matches. This works out to 0.011 extra goals per match, compared with 0.275 in the other six seasons.
+
+COVID-19 restrictions meant fewer fans could attend matches. With less support from the crowd, home teams may have lost some of their usual advantage. Other factors also changed, so the scores alone cannot prove that missing fans caused the difference.
