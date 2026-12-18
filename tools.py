@@ -27,12 +27,17 @@ def add_form(season):
     """Average points from up to five earlier league games, home and away."""
     history = {}
     home_form, away_form = [], []
+    home_results, away_results = [], []
+    letter = {3: "W", 1: "D", 0: "L"}
     for match in season.itertuples():
         home = history.setdefault(match.HomeTeam, [])
         away = history.setdefault(match.AwayTeam, [])
         # With no previous games, use one point (a draw) for either team.
         home_form.append(np.mean(home[-5:]) if home else 1.0)
         away_form.append(np.mean(away[-5:]) if away else 1.0)
+        # Show exactly the same games in the replay, oldest first.
+        home_results.append("".join(letter[p] for p in home[-5:]))
+        away_results.append("".join(letter[p] for p in away[-5:]))
 
         # Only now can the result enter the history for future matches.
         home.append({"H": 3, "D": 1, "A": 0}[match.FTR])
@@ -40,6 +45,8 @@ def add_form(season):
     season["HomeForm"] = home_form
     season["AwayForm"] = away_form
     season["FormGap"] = season.HomeForm - season.AwayForm
+    season["HomeResults"] = home_results
+    season["AwayResults"] = away_results
     return season
 
 

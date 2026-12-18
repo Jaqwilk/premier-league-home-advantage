@@ -8,7 +8,8 @@ import pandas as pd
 import streamlit as st
 from scipy import stats
 
-from tools import evaluate, load_data, market_probability, split_data, train_models
+from demo import show_demo
+from tools import evaluate, load_data, split_data, train_models
 
 ROOT = Path(__file__).parent
 GREEN, GOLD, BLUE = "#00765E", "#BA671F", "#31588B"
@@ -26,13 +27,26 @@ def fit(train):
     return train_models(train)
 
 
-def show_chart(fig, ax, title, xlabel, ylabel):
+def decision(p):
+    """Use the same 5% rule in every test."""
+    return "Reject H₀" if p < 0.05 else "Do not reject H₀"
+
+
+def comparison(value, reference):
+    gap = round(value - reference, 6)
+    if gap == 0:
+        return "equal to"
+    direction = "higher" if gap > 0 else "lower"
+    return f"{abs(gap):.6f} {direction} than"
+
+
+def show_chart(fig, ax, title, xlabel, ylabel, grid_axis="y"):
     ax.set_title(title, loc="left", weight="bold", color="#122F38", pad=16)
     ax.set_xlabel(xlabel)
     ax.set_ylabel(ylabel)
     ax.spines[["top", "right", "left"]].set_visible(False)
     ax.set_axisbelow(True)
-    ax.grid(axis="y", alpha=0.18)
+    ax.grid(axis=grid_axis, alpha=0.18)
     fig.tight_layout()
     st.pyplot(fig)
     plt.close(fig)
@@ -64,11 +78,11 @@ b.metric("Draws", f"{counts.D / len(data):.1%}", f"{counts.D:,} matches", delta_
 c.metric("Away wins", f"{counts.A / len(data):.1%}", f"{counts.A:,} matches", delta_color="off")
 
 st.header("02   Our data")
-st.write("We joined seven complete [Football-Data.co.uk](https://www.football-data.co.uk/englandm.php) "
+st.write(f"We joined {data.Season.nunique()} complete [Football-Data.co.uk](https://www.football-data.co.uk/englandm.php) "
          "Premier League files. Each season contains 380 fixtures, with every pair of clubs "
-         "playing once at each ground. All 2,660 matches passed the checks.")
+         f"playing once at each ground. All {len(data):,} matches passed the checks.")
 st.caption("We cross-checked the clubs, dates and scores against [OpenFootball](https://github.com/openfootball/football.json). "
-           "All 2,660 fixtures matched. Prices come from Football-Data alone.")
+           "All fixtures matched. Prices come from Football-Data alone.")
 with st.expander("Inspect the data and cleaning steps"):
     st.write("The files have different bookmaker columns. We kept nine common fields, "
              "parsed day-first dates and sorted matches before calculating form. We checked "
@@ -103,33 +117,66 @@ with right:
 summary = sample[["FTHG", "FTAG", "GoalDiff"]].agg(["mean", "median", "std"]).T
 summary.index = ["Home goals", "Away goals", "Home minus away"]
 summary.columns = ["Mean", "Median", "Standard deviation"]
-st.table(summary.style.format("{:.2f}"))
+with st.expander("Mean, median and standard deviation"):
+    st.table(summary.style.format("{:.2f}"))
 
+st.subheader("What changed during the 2020/21 COVID season?")
+st.caption("From here on, we use the full dataset. The goal gap is home goals minus away goals.")
 season_gap = data.groupby("Season").GoalDiff.mean()
-fig, ax = plt.subplots(figsize=(10, 3.1))
-colors = [GOLD if s == "2020/21" else GREEN for s in season_gap.index]
-bars = ax.bar(season_gap.index, season_gap, color=colors, width=0.58)
-ax.bar_label(bars, fmt="%.2f", padding=4)
-ax.set_ylim(0, 0.51)
-show_chart(fig, ax, "Home scoring advantage across all seven seasons", "Season", "Extra goals per match")
-st.write("**2020/21 stands out.** Home teams scored only four more goals in total and lost "
-         "153 matches while winning 144. Crowd restrictions coincided with this dip. "
-         "Other changes that season make it hard to isolate the effect of supporters.")
+covid = data[data.Season == "2020/21"]
+other = data[data.Season != "2020/21"]
+left, right = st.columns([3, 2])
+with left:
+    fig, ax = plt.subplots(figsize=(6, 3.5))
+    colors = [GOLD if s == "2020/21" else GREEN for s in season_gap.index]
+    bars = ax.bar(season_gap.index, season_gap, color=colors, width=0.62)
+    ax.bar_label(bars, fmt="%.2f", padding=4)
+    ax.tick_params(axis="x", labelrotation=35)
+    ax.set_ylim(0, season_gap.max() * 1.25)
+    show_chart(fig, ax, "Home scoring advantage", "Season", "Goal gap per match")
+with right:
+    fig, ax = plt.subplots(figsize=(4, 3.5))
+    gaps = [covid.GoalDiff.mean(), other.GoalDiff.mean()]
+    bars = ax.bar(["2020/21", "Other six"], gaps, color=[GOLD, GREEN], width=0.55)
+    ax.bar_label(bars, fmt="%.3f", padding=4)
+    ax.set_ylim(0, season_gap.max() * 1.25)
+    show_chart(fig, ax, "One season vs the rest", "Seasons", "Goal gap per match")
 
-st.subheader("Two tests across all 2,660 matches")
+st.write(f"In 2020/21 the average home goal gap was **{gaps[0]:.3f} goals per game**, "
+         f"compared with **{gaps[1]:.3f}** across the other seasons. "
+         "Crowd restrictions coincided with this dip. These data cannot isolate the effect of fans.")
+with st.expander("How unusual was the 2020/21 gap?"):
+    welch = stats.ttest_ind(covid.GoalDiff, other.GoalDiff, equal_var=False)
+    st.write("**Welch’s t-test** compares the average goal gap in two separate groups of games. "
+             "H₀ says both groups have the same mean gap. "
+             f"t = {welch.statistic:.2f}, p = {welch.pvalue:.4f}. {decision(welch.pvalue)} at 5%.")
+    st.caption("We explored this season after seeing the chart. The same clubs play repeatedly, "
+               "and the other seasons also include some restricted games. Treat the result as exploratory.")
+
+st.subheader("Do hosts win more often?")
+decisive = int(counts.H + counts.A)
+wins = stats.binomtest(int(counts.H), decisive, p=0.5)
+interval = wins.proportion_ci()
+st.write(f"Home teams won **{counts.H:,} of {decisive:,} games with a winner "
+         f"({wins.statistic:.1%})**. The share falls to {counts.H / len(data):.1%} when we include draws.")
+st.caption(f"95% confidence interval for the home share of decisive games "
+           f"· {interval.low:.1%} to {interval.high:.1%}")
 chi = stats.chisquare(counts)
 paired = stats.ttest_rel(data.FTHG, data.FTAG)
-st.markdown(f"**Chi-square test**  ·  H₀ says home wins, draws and away wins are equally likely. "
-            f"χ² = {chi.statistic:.2f}, p = {chi.pvalue:.2e}. At 5% we reject equal shares. "
-            "This test alone cannot tell us which two outcomes differ.")
-st.markdown(f"**Paired t-test**  ·  H₀ says the average home minus away goal difference is zero. "
-            f"t = {paired.statistic:.2f}, p = {paired.pvalue:.2e}. At 5% we reject zero. "
-            f"Home teams scored {data.GoalDiff.mean():.3f} more goals per match on average. "
-            "We pair the two scores because they come from the same game.")
+with st.expander("Three tests across the seven seasons", expanded=True):
+    st.markdown(f"**Binomial test** · Excluding draws, H₀ says each side has a 50% chance of winning. "
+                f"p = {wins.pvalue:.2e}. {decision(wins.pvalue)} at 5%.")
+    st.markdown(f"**Chi-square test** · H₀ says home wins, draws and away wins are equally common. "
+                f"χ² = {chi.statistic:.2f}, p = {chi.pvalue:.2e}. {decision(chi.pvalue)} at 5%. "
+                "This checks all three shares together.")
+    st.markdown(f"**Paired t-test** · H₀ says the average goal gap is zero. "
+                f"t = {paired.statistic:.2f}, p = {paired.pvalue:.2e}. {decision(paired.pvalue)} at 5%. "
+                f"The mean gap was {data.GoalDiff.mean():+.3f} goals per game. We pair scores from the same match.")
 
 st.header("04   Can we beat the market?")
-st.write("We trained on 2,280 games through 2024/25, then tested on all 380 games of 2025/26. "
-         "Our target is a home win. Draws and away wins both count as zero.")
+st.write(f"We trained on {len(train):,} games through {train.Season.iloc[-1]}, then tested on "
+         f"all {len(test)} games of {test.Season.iloc[0]}. Our target is a home win. "
+         "Draws and away wins both count as zero.")
 st.write("**Brier score** is the average squared difference between a forecast and the actual "
          "0 or 1. Lower is better. **Accuracy** counts correct calls using a 50% threshold.")
 with st.expander("How the forecasts work and how we chose a model"):
@@ -147,47 +194,52 @@ result_file = ROOT / "results/keras_results.json"
 if result_file.exists():
     network = json.loads(result_file.read_text())
     scores.loc["Keras"] = [network["keras_score"], network["keras_accuracy"]]
-st.table(scores.style.format({"Brier": "{:.6f}", "Accuracy": "{:.2%}"}))
-st.write("The selected odds-only model called **241 games** correctly against the market's **240**. "
-         "Its probability error was slightly higher. Adding form edged the market by just 0.000056 "
-         "on Brier score. One season gives us little evidence of a repeatable advantage.")
+
+# Calculate the chart and the explanation from the same table.
+accuracy = scores.Accuracy.sort_values() * 100
+fig, ax = plt.subplots(figsize=(8, 3.4))
+colors = [GOLD if name == "Market average" else GREEN for name in accuracy.index]
+bars = ax.barh(accuracy.index, accuracy, color=colors, height=0.62)
+ax.bar_label(bars, fmt="%.2f%%", padding=5)
+ax.set_xlim(0, 100)
+show_chart(fig, ax, "How often was the forecast correct?", "Accuracy (%)", "Forecast", grid_axis="x")
+correct = (scores.Accuracy * len(test)).round().astype(int)
+market = scores.loc["Market average", "Brier"]
+gap = comparison(scores.loc[best, "Brier"], market)
+combined_gap = comparison(scores.loc["Odds + form", "Brier"], market)
+st.write(f"**{best}** was selected before the test. It got **{correct[best]} of {len(test)}** "
+         f"calls right. The market got **{correct['Market average']}**. "
+         f"The selected model’s Brier score was {gap} the market’s. "
+         f"The combined model’s score was {combined_gap} the market’s.")
+st.caption(f"The lowest test Brier score was {scores.Brier.min():.6f} ({scores.Brier.idxmin()}). "
+           "A correct call counts the same at 51% and 95%. Brier score also considers confidence. "
+           "One season gives limited evidence about a lasting advantage.")
+with st.expander("Exact scores for every forecast"):
+    st.table(scores.style.format({"Brier": "{:.6f}", "Accuracy": "{:.2%}"}))
+
 if result_file.exists():
     with st.expander("Keras learning curve and comparison", expanded=True):
         st.image(str(ROOT / "results/keras_learning_curve.png"))
-        difference = network["keras_score"] - network["sklearn_score"]
-        st.write(f"Eight hidden units and a sigmoid output used the same input as {best.lower()}. "
-                 f"We refitted for {network['epochs']} epochs. The network's Brier score was "
-                 f"{abs(difference):.6f} {'higher' if difference > 0 else 'lower'} than the selected "
-                 "logistic model's. Both had the same market information. Extra flexibility brought little gain.")
-        st.caption("The points show training loss. The validation line shows no sustained rise. "
-                   "We see no clear sign of overfitting in this run.")
+        reference = network["sklearn_model"]
+        difference = comparison(network["keras_score"], scores.loc[reference, "Brier"])
+        st.write(f"**{network['network']}** · {network['epochs']} training passes. "
+                 f"Keras scored {network['keras_score']:.6f} on Brier, {difference} "
+                 f"the {reference.lower()} model ({scores.loc[reference, 'Brier']:.6f}). "
+                 "Both used the same inputs. A more flexible curve has limited extra information to use.")
+        st.caption("Dots show training loss. The line shows validation loss. "
+                   "A sustained rise in the line while the dots fall would suggest overfitting. "
+                   f"Validation loss was lowest at epoch {np.argmin(network['validation_loss']) + 1}.")
 else:
     st.info("Run keras_part.ipynb to generate the comparison.")
 
 st.header("05   Try it yourself")
-st.write("Enter three decimal odds for the same match. Lower home odds suggest a stronger favourite.")
-with st.container(border=True):
-    a, b, c = st.columns(3)
-    home = a.number_input("Home win", 1.01, 100.0, 2.10, 0.10)
-    draw = b.number_input("Draw", 1.01, 100.0, 3.50, 0.10)
-    away = c.number_input("Away win", 1.01, 100.0, 3.60, 0.10)
-    p = market_probability(home, draw, away)
-    row = pd.DataFrame({"MarketLogit": [np.log(p / (1 - p))]})
-    prediction = models["Odds only"].predict_proba(row)[0, 1]
-    a, b = st.columns(2)
-    a.metric("Model · home win", f"{prediction:.2%}")
-    b.metric("Market · home win", f"{p:.2%}")
-    st.progress(float(prediction))
-    st.write("At a 50% threshold the model predicts **" +
-             ("a home win." if prediction >= 0.5 else "a draw or an away win.") + "**")
-    if not 1 <= (1 / home + 1 / draw + 1 / away) <= 1.15:
-        st.warning("These prices imply an unusual margin. Check that they belong to the same market.")
+show_demo(test, models)
 
 st.header("06   How far can we trust this result?")
-st.markdown("""
+st.markdown(f"""
 - **Data limits.** We followed one league. Teams play repeatedly, so the independence assumption behind the tests is an approximation.
 - **Model limits.** Five games ignore opponent strength. Market prices can change right up to kick-off. One held-out season cannot establish profitability.
-- **Surprise.** In 2020/21 home teams scored more goals overall but won fewer matches than visitors.
+- **Surprise.** In 2020/21 the home goal gap was {covid.GoalDiff.sum():+d} in total, yet hosts won {covid.HomeWin.sum()} games and visitors won {(covid.FTR == 'A').sum()}.
 - **AI check.** Our AI-assisted cross-check expected an `ft` field in every score. It failed on a 2025/26 draw stored as `[0, 0]`. We inspected the record, handled both formats and ran the check again.
 - **Next step.** Repeat the forecast on several successive test seasons and compare the size and direction of the errors.
 """)

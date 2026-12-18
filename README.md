@@ -6,6 +6,13 @@
 
 Across 2,660 games the home side won 43.4% and the away side won 32.9%. In the final season, the selected logistic model got one more call right than the market but had slightly larger probability error. We found no convincing advantage over market prices.
 
+## Try it in one minute
+
+1. In section 03 choose **2020/21**. Compare the home and away win counts. The season selector changes the first two charts and summary table. The other charts compare seasons or use the full test set.
+2. In section 04 compare the accuracy bars. Expand **Exact scores** to see how much the probability errors differ.
+3. In section 05 choose **Replay a match**. Pick a home club and a different visitor, read the forecast and press **Reveal the final score**. All 380 fixtures are real 2025/26 games. Each pairing has its own date, closing prices and previous results. The model uses odds and form together.
+4. For a hypothetical match choose **Enter your own odds**. This option uses the odds-only model. Try changing the home price from 2.10 to 1.75.
+
 ## Research plan before analysis
 
 The [initial plan](https://github.com/Jaqwilk/premier-league-home-advantage/commit/0f81a80e11a411132417b3859e5badddc019d68c) was committed locally on 18 December 2026 before the data analysis.
@@ -54,6 +61,12 @@ The shared load_data function in tools.py parses dates, trims text, sorts each s
 
 Home teams won 1,155 games, visitors won 876 and 629 ended level. A chi-square test rejects equal proportions (χ² = 156.21, p = 1.20e-34). A paired t-test rejects zero mean goal difference (t = 6.43, p = 1.54e-10). The mean was 1.551 home goals versus 1.314 away. Teams appear repeatedly, so match independence is an approximation. In 2020/21 visitors won nine more games even though hosts scored four more goals. The [Premier League's discussion of crowd restrictions](https://www.premierleague.com/en/news/2165807) provides context. All counts here come from individual CSV results.
 
+### Two follow-up questions
+
+**Who won when the game ended without a draw?** Home sides won 1,155 of 2,031 decisive games, or 56.9%. An exact two-sided binomial test against 50% gives p = 6.49e-10. The 95% interval is 54.7% to 59.0%. The 43.4% figure above includes all draws.
+
+**Was the home goal gap smaller in 2020/21?** Home goals minus away goals averaged 0.011 per game that season and 0.275 in the other six seasons. A two-sided Welch test of equal means gives t = −2.52 and p = 0.0119. We chose this comparison after inspecting the chart. The same teams play repeatedly, some other games also had restrictions, and other factors changed. This exploratory result cannot establish what fans alone contributed.
+
 ## How we forecast
 
 A home win is 1. A draw or an away win is 0. For a match with prices H, D and A, the market home probability is (1/H) divided by (1/H + 1/D + 1/A). We use its log odds as the input to logistic regression. Recent form is the difference in points per game over each club's previous five league fixtures in that season. Use all prior matches if fewer than five exist and one point before the first game. Results update form only after the prediction. Current goals, shots and cards are excluded.
@@ -73,12 +86,12 @@ The combined model had the lowest test error, just 0.000056 below the market. Th
 
 ## Team and responsibilities
 
-Natan selected Topic 9 and coordinated the repository and deployment with AI assistance. AI assisted with data collection, code, tests, documentation and model training. The proposed review and presentation split is below. Individual contributions should be recorded here by the team as they complete their own work.
+Natan selected Topic 9 and coordinated the repository and deployment with AI assistance. AI assisted with data collection, code, tests, documentation and model training. The table lists planned reviews and speaking roles. Each teammate should document the work they actually completed here alongside their own commits.
 
 | Team member | Review and presentation assignment |
 |---|---|
 | Natan | Question, sources, cleaning and app setup |
-| Yehor | Charts, statistical tests and forecast evaluation |
-| Adam | Keras, live prediction and limitations |
+| Yehor | Check the 2020/21 comparison, statistics and model chart |
+| Adam | Run the Keras notebook, check a match replay and explain limitations |
 
 Everyone should be able to explain each section. See the [rehearsal guide](PRESENTATION.md) for questions and a demo.

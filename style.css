@@ -4,7 +4,7 @@
          padding:clamp(22px,4vw,48px); border-radius:20px; color:white;}
 .banner small {letter-spacing:.16em; font-weight:700; color:#A0F2CD;}
 .banner h1 {font-size:clamp(36px,5vw,62px); color:white; line-height:1.04;
-            letter-spacing:-.05em; padding:20px 0;}
+            letter-spacing:-.05em; padding:20px 0; margin:0;}
 .banner em {font-style:normal; color:#9AF1C5;}
 .pitch {position:absolute; width:34%; height:76%; right:4%; top:12%;
         border:2px solid #8CE8BE99; border-radius:3px;
@@ -22,3 +22,13 @@ h2 {letter-spacing:-.035em;}
 [data-testid="stMetric"] {background:#EFF5F1; border-radius:13px; padding:15px;}
 [data-testid="stMetricValue"] {font-weight:700; color:#075A49;}
 @media(max-width:740px){.pitch{display:none;} .banner small{font-size:11px;}}
+
+h3 {letter-spacing:-.02em;}
+[data-testid="stTabs"] {background:white; border:1px solid #D7E5DF; border-radius:16px;
+                         padding:8px clamp(12px,3vw,26px) 20px;}
+[data-testid="stTabs"] [role="tab"] p {font-weight:650;}
+[data-testid="stTabs"] [role="tablist"] {gap:clamp(10px,2.5vw,25px);}
+@media(max-width:480px){
+  [data-testid="stTabs"] [role="tab"] p {font-size:13px;}
+  .banner h1 {font-size:34px;}
+}

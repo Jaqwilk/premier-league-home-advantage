@@ -12,21 +12,43 @@ Point to the percentages. Home sides won 43.4% of games. That is more than away 
 
 ## Yehor · 3 to 6 minutes
 
-**3–5 | Evidence.** Change the season to 2020/21. Point out the 144 home wins and 153 away wins. Home teams still scored four more goals in total. Winning by a large margin counts as just one win. The crowd restrictions make this season interesting, but several things changed at once. Switch back to all seasons.
+**3–5 | Evidence.** Change the season to 2020/21. Home sides won 144 games and visitors won 153. Hosts still scored four more goals in total. Winning by a large margin counts as just one win. Return to **All seasons**.
 
-Explain that the chi-square test checks three equal shares. The paired t-test checks a zero mean difference in goals within the same matches. Both p-values are below 0.05. Home sides scored 0.237 extra goals per game on average. Repeated teams limit independence.
+Point to the two bars comparing 2020/21 with the rest. “The home scoring gap shrank from 0.275 goals per game in the other seasons to 0.011. Crowd restrictions may be part of the story. We cannot tell how much they mattered from these scores alone.”
 
-**5–6 | Forecasts.** Show the model table. Explain the baseline, training seasons and the untouched final season. If the predicted probability is 0.7 and the home side wins, the Brier contribution is (0.7 − 1)² = 0.09. If the team fails to win, it is 0.49. Lower average error is better.
+“Across the seven seasons, home teams won 43.4% of all games. Exclude draws and the home share rises to 56.9%. The binomial test checks that against 50%. The chi-square test checks all three outcome shares together. The paired t-test compares goals in each match. All three p-values are below 0.05.”
+
+**5–6 | Forecasts.** Show the accuracy chart, then open **Exact scores**. “The baseline always uses the training home-win rate. The other models use odds, form or both. We picked a model before seeing the final season. Accuracy counts correct decisions. Brier score measures how close each probability came to the outcome. Lower is better.”
 
 ## Adam · 6 to 10 minutes
 
-**6–7 | Keras.** The selected logistic model beat the market by one correct call but had slightly worse Brier error. The combined model had the lowest test Brier by a tiny margin. We chose the odds-only model earlier, on validation data. The neural network saw the same market input and scored 0.215810 against 0.215201 for the selected logistic model. It also trailed the combined model at 0.215084. Show the curve. Validation loss stayed nearly flat after an early drop, with no sustained deterioration.
+**6–7 | Keras.** “The selected odds-only model got 241 right against 240 for the market. Its probability error was slightly higher. Combining odds and form gave the smallest test error by a tiny margin. Keras scored 0.215810 against 0.215201 for the selected logistic model. Extra flexibility did little with the same single input.” Show the learning curve. The validation line shows no sustained rise.
 
-**7–8:30 | Live demo.** Keep draw at 3.50 and away at 3.60. Change home from **2.10 to 1.75** and press Enter. The model moves from **45.78% to 50.52%** and crosses the decision threshold. A lower price implies a stronger home favourite. It is still close to a coin toss. Restore 2.10.
+**7–8:30 | Live demo.** Use **Replay a match**. Keep Man City at home and Liverpool away. Point to the five previous results for each side. “City averaged 2.4 points per game and Liverpool 0.6. Our combined forecast was 49.74%, just below the cutoff. What do you think happened?” Press **Reveal the final score**. City won 3–0. “A model can miss one game. That is why we evaluated 380.”
 
-**8:30–10 | Limits.** Cover one league, a single test season and the missing opponent strength in the form model. Explain why the initial AI cross-check failed. It expected a full-time field in every score, but OpenFootball also stores some results as a simple list. The amended check passes all seven seasons. Close with “Home advantage was visible in the scores. Recent form alone did not beat market prices, and a one-game difference is too small to claim a reliable edge.”
+If time allows, open **Enter your own odds**. Keep draw at 3.50 and away at 3.60. Change home from **2.10 to 1.75** and press Enter. The odds-only forecast rises from **45.78% to 50.52%** and crosses the decision threshold. A lower price implies a stronger home favourite.
+
+**8:30–10 | Limits.** Mention one league, a single test season and the missing opponent strength in the form model. The AI cross-check expected every result to have a full-time field. Some scores were simple lists. We added support for both formats and checked all 2,660 matches again. Close with “Home advantage was visible in the scores. Recent form alone did not beat the market, and one extra correct call is too little to claim a reliable edge.”
+
+## Where to look in the code
+
+| If asked about | Open | What to show |
+|---|---|---|
+| Raw data | `tools.py` → `load_data` | Read a season, sort dates and check scores. |
+| Previous matches | `tools.py` → `add_form` | Read the last five scores before adding the current one. |
+| Training | `tools.py` → `split_data` and `train_models` | Reserve the last season and select a model on the season before it. |
+| Results | `tools.py` → `score` and `evaluate` | Turn probabilities into Brier scores and correct calls. |
+| Tests and charts | `app.py` → sections 03 and 04 | Each test uses a different question. The text and charts use the same results. |
+| Match replay | `demo.py` → `replay` | Team names select a row. Only market log odds and the form gap go into the model. |
+| Neural network | `keras_part.ipynb` → `build_network` | The last sigmoid unit returns a probability. |
 
 ## Questions everyone should be able to answer
+
+**Why use two different t-tests?** We pair the two scores inside each game. To compare 2020/21 with the other seasons, we use one goal gap per game and two separate groups. Welch’s test allows different group sizes and variances. We saw the dip before choosing this comparison, so it is exploratory.
+
+**Why did form barely move the forecast?** The market already reflects much of what is known about the teams. The combined model learned a small negative weight for the form gap once odds were included. This does not mean winning past games causes a team to lose.
+
+**Can you show the Brier score by hand?** With a 70% forecast and a home win, the squared error is (0.7 − 1)² = 0.09. With a draw or away win it is (0.7 − 0)² = 0.49. Average these errors over the test matches.
 
 **Where is the split?** In `tools.py`, `split_data()` selects 2025/26 for testing. A random split could use future seasons to predict earlier games. Our first five seasons train the candidates, the sixth selects one, then all six train the final models.
 
