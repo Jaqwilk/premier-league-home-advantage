@@ -17,16 +17,6 @@ st.set_page_config(page_title="Home advantage | Premier League", page_icon="⚽"
 st.html(ROOT / "style.css")
 
 
-@st.cache_data
-def get_data():
-    return load_data()
-
-
-@st.cache_resource
-def fit(train):
-    return train_models(train)
-
-
 def decision(p):
     """Use the same 5% rule in every test."""
     return "Reject H₀" if p < 0.05 else "Do not reject H₀"
@@ -52,9 +42,11 @@ def show_chart(fig, ax, title, xlabel, ylabel, grid_axis="y"):
     plt.close(fig)
 
 
-data = get_data()
+# Rebuild this small table on each run so a deployment cannot reuse an old
+# table without the recent results needed by the match replay.
+data = load_data()
 train, test = split_data(data)
-models, best, errors = fit(train)
+models, best, errors = train_models(train)
 scores = evaluate(train, test, models)
 counts = data.FTR.value_counts().reindex(["H", "D", "A"])
 
@@ -73,9 +65,9 @@ st.markdown("**Our prediction before analysis**  ·  Home teams would win more a
             "We expected the market to beat recent form because prices can reflect injuries, "
             "line-ups and long-term team strength.")
 a, b, c = st.columns(3)
-a.metric("Home wins", f"{counts.H / len(data):.1%}", f"{counts.H:,} matches", delta_color="off")
-b.metric("Draws", f"{counts.D / len(data):.1%}", f"{counts.D:,} matches", delta_color="off")
-c.metric("Away wins", f"{counts.A / len(data):.1%}", f"{counts.A:,} matches", delta_color="off")
+a.metric(f"Home wins · {counts.H:,} matches", f"{counts.H / len(data):.1%}")
+b.metric(f"Draws · {counts.D:,} matches", f"{counts.D / len(data):.1%}")
+c.metric(f"Away wins · {counts.A:,} matches", f"{counts.A / len(data):.1%}")
 
 st.header("02   Our data")
 st.write(f"We joined {data.Season.nunique()} complete [Football-Data.co.uk](https://www.football-data.co.uk/englandm.php) "
@@ -127,11 +119,11 @@ covid = data[data.Season == "2020/21"]
 other = data[data.Season != "2020/21"]
 left, right = st.columns([3, 2])
 with left:
-    fig, ax = plt.subplots(figsize=(6, 3.5))
+    fig, ax = plt.subplots(figsize=(5.2, 3.5))
     colors = [GOLD if s == "2020/21" else GREEN for s in season_gap.index]
     bars = ax.bar(season_gap.index, season_gap, color=colors, width=0.62)
     ax.bar_label(bars, fmt="%.2f", padding=4)
-    ax.tick_params(axis="x", labelrotation=35)
+    ax.tick_params(axis="x", labelrotation=45)
     ax.set_ylim(0, season_gap.max() * 1.25)
     show_chart(fig, ax, "Home scoring advantage", "Season", "Goal gap per match")
 with right:
@@ -197,12 +189,12 @@ if result_file.exists():
 
 # Calculate the chart and the explanation from the same table.
 accuracy = scores.Accuracy.sort_values() * 100
-fig, ax = plt.subplots(figsize=(8, 3.4))
+fig, ax = plt.subplots(figsize=(5.6, 3.1))
 colors = [GOLD if name == "Market average" else GREEN for name in accuracy.index]
 bars = ax.barh(accuracy.index, accuracy, color=colors, height=0.62)
 ax.bar_label(bars, fmt="%.2f%%", padding=5)
 ax.set_xlim(0, 100)
-show_chart(fig, ax, "How often was the forecast correct?", "Accuracy (%)", "Forecast", grid_axis="x")
+show_chart(fig, ax, "Correct forecasts", "Accuracy (%)", "Forecast", grid_axis="x")
 correct = (scores.Accuracy * len(test)).round().astype(int)
 market = scores.loc["Market average", "Brier"]
 gap = comparison(scores.loc[best, "Brier"], market)

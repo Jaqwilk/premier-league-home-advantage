@@ -2,6 +2,7 @@
 import json
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from streamlit.testing.v1 import AppTest
 from tools import add_form, evaluate, load_data, market_probability, split_data, train_models
@@ -53,6 +54,17 @@ class ProjectTests(unittest.TestCase):
                 self.assertLessEqual(len(letters), 5)
                 expected = sum(points[r] for r in letters) / len(letters) if letters else 1
                 self.assertAlmostEqual(expected, mean)
+
+    def test_replay_refreshes_after_data_change(self):
+        # A long-running Streamlit process must use the current data loader.
+        app = AppTest.from_file("app.py", default_timeout=30).run()
+        updated = load_data()
+        city = (updated.Season == "2025/26") & (updated.HomeTeam == "Man City")
+        updated.loc[city & (updated.AwayTeam == "Liverpool"), "FTHG"] = 4
+        with patch("tools.load_data", return_value=updated):
+            app.button[0].click().run()
+        self.assertFalse(app.exception)
+        self.assertIn("4 – 0", app.subheader[-1].value)
 
     def test_replay(self):
         app = AppTest.from_file("app.py", default_timeout=30).run()
