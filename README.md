@@ -2,7 +2,7 @@
 
 **Topic 9 · Introduction to Python and Machine Learning · Natan, Yehor and Adam**
 
-[Open the live Streamlit app](https://premier-league-home-advantage.streamlit.app/) · [Presentation guide](PRESENTATION.md) · [Keras notebook](keras_part.ipynb)
+[Open the live Streamlit app](https://premier-league-home-advantage.streamlit.app/) · [Presentation guide](PRESENTATION.md) · [Season statistics](STATISTICS.md) · [Keras notebook](keras_part.ipynb)
 
 Across 2,660 games the home side won 43.4% and the away side won 32.9%. In the final season, the selected logistic model got one more call right than the market but had slightly larger probability error. We found no convincing advantage over market prices.
 
@@ -84,14 +84,12 @@ The first five seasons train the three candidates. The 2024/25 validation Brier 
 
 The combined model had the lowest test error, just 0.000056 below the market. The selected logistic model and the combined model both outperformed Keras on Brier score. A more flexible network had only the market forecast to work with. Five-game form ignores opponent quality. One league and one test season limit generalisation. Forecast quality alone cannot establish betting profits.
 
-## Team and responsibilities
+## Team contributions
 
-Natan selected Topic 9 and coordinated the repository and deployment with AI assistance. AI assisted with data collection, code, tests, documentation and model training. The table lists planned reviews and speaking roles. Each teammate should document the work they actually completed here alongside their own commits.
+| Team member | Work recorded in the repository | Presentation |
+|---|---|---|
+| Natan | Coordinated the project and published the data preparation, models, notebook, app and tests with AI assistance. Deployed the Streamlit app. | Question, sources and cleaning |
+| Yehor | Compiled the [season table](STATISTICS.md), compared 2020/21 with the other seasons and explained the four statistical tests. | Charts, statistical tests and forecast evaluation |
+| Adam | Assigned to review match predictions, the calculator and the network. The review is pending. | Keras, live demo and limitations |
 
-| Team member | Review and presentation assignment |
-|---|---|
-| Natan | Question, sources, cleaning and app setup |
-| Yehor | Check the 2020/21 comparison, statistics and model chart |
-| Adam | Run the Keras notebook, check a match replay and explain limitations |
-
-Everyone should be able to explain each section. See the [rehearsal guide](PRESENTATION.md) for questions and a demo.
+AI assisted with retrieving data, writing code, training models, testing and preparing documentation. The [presentation guide](PRESENTATION.md) includes a ten-minute walkthrough and practice questions for everyone.

@@ -56,8 +56,10 @@ def load_data():
         # Keep the same columns across files, ignoring unused bookmaker fields.
         df = pd.read_csv(DATA / f"E0_{code}.csv", usecols=COLUMNS)
         df["Season"] = f"20{code[:2]}/{code[2:]}"
+        # Parse day-first dates and sort before taking the previous five games.
         df["Date"] = pd.to_datetime(df.Date, format="%d/%m/%Y")
         df = df.sort_values("Date", kind="stable").reset_index(drop=True)
+        # Strip spaces so labels for the same club or result match across rows.
         for column in ["HomeTeam", "AwayTeam", "FTR"]:
             df[column] = df[column].str.strip()
 
@@ -70,6 +72,7 @@ def load_data():
         if (goals < 0).any().any() or (goals % 1 != 0).any().any():
             raise ValueError(f"{code}: invalid goal count")
 
+        # Check the result against the score before creating the binary target.
         df["GoalDiff"] = df.FTHG - df.FTAG
         expected = np.sign(df.GoalDiff).map({1: "H", 0: "D", -1: "A"})
         if not expected.eq(df.FTR).all():

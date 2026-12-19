@@ -160,10 +160,10 @@ with st.expander("Three tests across the seven seasons", expanded=True):
                 f"p = {wins.pvalue:.2e}. {decision(wins.pvalue)} at 5%.")
     st.markdown(f"**Chi-square test** · H₀ says home wins, draws and away wins are equally common. "
                 f"χ² = {chi.statistic:.2f}, p = {chi.pvalue:.2e}. {decision(chi.pvalue)} at 5%. "
-                "This checks all three shares together.")
+                "The three outcomes occurred at different rates. Home wins were the most common.")
     st.markdown(f"**Paired t-test** · H₀ says the average goal gap is zero. "
                 f"t = {paired.statistic:.2f}, p = {paired.pvalue:.2e}. {decision(paired.pvalue)} at 5%. "
-                f"The mean gap was {data.GoalDiff.mean():+.3f} goals per game. We pair scores from the same match.")
+                f"Hosts scored {data.GoalDiff.mean():.3f} more goals per game on average. We pair the two scores from each match.")
 
 st.header("04   Can we beat the market?")
 st.write(f"We trained on {len(train):,} games through {train.Season.iloc[-1]}, then tested on "
@@ -214,10 +214,16 @@ if result_file.exists():
         st.image(str(ROOT / "results/keras_learning_curve.png"))
         reference = network["sklearn_model"]
         difference = comparison(network["keras_score"], scores.loc[reference, "Brier"])
+        # Keep the validation choice separate from the best score seen after testing.
+        test_leader = scores.loc[list(models), "Brier"].idxmin()
+        leader_score = scores.loc[test_leader, "Brier"]
         st.write(f"**{network['network']}** · {network['epochs']} training passes. "
                  f"Keras scored {network['keras_score']:.6f} on Brier, {difference} "
                  f"the {reference.lower()} model ({scores.loc[reference, 'Brier']:.6f}). "
-                 "Both used the same inputs. A more flexible curve has limited extra information to use.")
+                 "Both used the same inputs. The market already captures much of the available information.")
+        st.write(f"The lowest test error among logistic models came from **{test_leader}** "
+                 f"({leader_score:.6f}). Keras scored {comparison(network['keras_score'], leader_score)} "
+                 "that model. We kept the model chosen before testing for our main comparison.")
         st.caption("Dots show training loss. The line shows validation loss. "
                    "A sustained rise in the line while the dots fall would suggest overfitting. "
                    f"Validation loss was lowest at epoch {np.argmin(network['validation_loss']) + 1}.")
@@ -236,5 +242,6 @@ st.markdown(f"""
 - **Next step.** Repeat the forecast on several successive test seasons and compare the size and direction of the errors.
 """)
 st.caption("Educational analysis only · Natan, Yehor and Adam · Introduction to Python and Machine Learning")
-st.markdown("[Source data](https://www.football-data.co.uk/englandm.php)  ·  "
+st.markdown("[Season statistics](https://github.com/Jaqwilk/premier-league-home-advantage/blob/main/STATISTICS.md)  ·  "
+            "[Source data](https://www.football-data.co.uk/englandm.php)  ·  "
             "[Code and notebook](https://github.com/Jaqwilk/premier-league-home-advantage)")

@@ -66,6 +66,6 @@ If time allows, open **Enter your own odds**. Keep draw at 3.50 and away at 3.60
 
 **Why sigmoid and binary cross-entropy?** One sigmoid unit outputs a number between zero and one for the two possible labels. The loss penalises confident wrong predictions. Validation loss helps choose how long to train. We use Brier score to compare final probabilities.
 
-**What would you change live?** In a copy of the notebook change 8 hidden units to 4, run all cells and compare the curve and score. More units increase flexibility and can overfit. In the app, raising the 50% cutoff reduces the number of positive calls without changing the probabilities.
+**What would you change live?** In a copy of the notebook change `hidden_units = 8` to `hidden_units = 4`, run all cells and compare the curve and score. More units increase flexibility and can overfit. In the app, raising the 50% cutoff reduces the number of positive calls without changing the probabilities.
 
 **Why keep Keras outside Streamlit?** The notebook trains and saves a model, a chart and JSON scores. The app reads only the chart and scores. The live prediction uses scikit-learn.
