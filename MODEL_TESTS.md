@@ -18,3 +18,7 @@ Ten matches were tested using Replay a match. Scores show the home team's goals 
 | Aston Villa vs Tottenham | 41.63% | 1-2 | Yes |
 
 The model made 8 correct predictions out of 10 (80%). The incorrect predictions were Man City vs Liverpool and Man United vs Liverpool. Ten selected matches are a small sample. These results cannot show how well the model performs across all matches.
+
+## 2. Neural Network Results
+
+Our Keras neural network predicts the probability that the home team wins. It uses information from pre-match odds. The learning curve shows training and validation loss over 40 epochs, or training rounds. Training loss measures prediction errors on the training data. Validation loss measures errors on separate data used to check learning. Both losses generally decreased, although validation loss rose slightly at the start. Validation loss was lowest at epoch 40. There is no clear sign of overfitting in these 40 epochs because validation loss did not keep rising while training loss fell. Keras reached 63.16% test accuracy, compared with 63.42% for odds-only logistic regression. Its Brier score was also slightly worse: 0.215810 versus 0.215201, where lower is better. A more complicated model is not always better when it uses the same limited information.
