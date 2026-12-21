@@ -1,10 +1,10 @@
 # Ten-minute presentation guide
 
-[PowerPoint with video](talk/Home-Advantage.pptx) · [Speaking script, one page per person](talk/Speaking-Script.pdf) · [40-second match replay](talk/Match-Replay.mp4)
+[PowerPoint with video](talk/Home-Advantage.pptx) · [Speaking script, one page per person](talk/Speaking-Script.pdf) · [14-second match replay](talk/Match-Replay.mp4)
 
 Present from the [Streamlit website](https://premier-league-home-advantage.streamlit.app/) in order. Open it ten minutes early and wake it if needed. Start with **All seasons**. Keep the local app and the executed Keras notebook ready. The slides follow the same order and include the script in the speaker notes. The green instructions in the PDF are cues for the presenter.
 
-**Demo.** In class, change the home odds live in section 05. For the match replay, use the app or click the video on slide 10 in PowerPoint slide show mode. The recording is silent so Adam can speak over it. If needed, play the MP4 separately. The score appears about 30 seconds in.
+**Demo.** In class, change the home odds live in section 05. For the match replay, use the app or click the video on slide 10 in PowerPoint slide show mode. The recording is silent so Adam can speak over it. If needed, play the MP4 separately. The score appears just after the ten-second mark.
 
 ## Natan
 
@@ -68,9 +68,11 @@ City won four of their last five games. Liverpool won one. Would you pick City a
 
 ### 10 Match replay and live demo (7:15–8:30)
 
-*Play slide 10 or show the replay in section 05. Then open Enter your own odds on the website. Change Home win from 2.10 to 1.75 and press Enter. Keep draw at 3.50 and away at 3.60.*
+*Click the video on slide 10. Ask the question before the score appears at 0:10. Then open Enter your own odds in section 05. Change Home win from 2.10 to 1.75 and press Enter. Keep draw at 3.50 and away at 3.60.*
 
-City averaged 2.4 points per game. Liverpool averaged 0.6. Our model gave City 49.74 percent. The market gave them 50.20 percent. They were close, but on different sides of fifty percent. What happened? City won three nil. The model missed this one.
+City looked stronger. Our model gave them just under fifty percent. Did they win? Yes, three nil.
+
+The model gave City 49.74 percent. The market gave them 50.20 percent. Those numbers are close, but they lead to opposite calls.
 
 Now I will change only the home price in the odds calculator. A lower price means the market sees a home win as more likely. The odds-only forecast rises from 45.78 to 50.52 percent. It now predicts a home win.
 
