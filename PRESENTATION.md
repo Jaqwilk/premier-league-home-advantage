@@ -1,8 +1,8 @@
 # Ten-minute presentation guide
 
-[PowerPoint with video](talk/Home-Advantage.pptx) · [Speaking script, one page per person](talk/Speaking-Script.pdf) · [14-second match replay](talk/Match-Replay.mp4)
+[PowerPoint with video](talk/Home-Advantage.pptx) · [Slides (PDF)](talk/Home-Advantage.pdf) · [Speaking script, one page per person](talk/Speaking-Script.pdf) · [14-second match replay](talk/Match-Replay.mp4)
 
-Present from the [Streamlit website](https://premier-league-home-advantage.streamlit.app/) in order. Open it ten minutes early and wake it if needed. Start with **All seasons**. Keep the local app and the executed Keras notebook ready. The slides follow the same order and include the script in the speaker notes. The green instructions in the PDF are cues for the presenter.
+Present from the [Streamlit website](https://premier-league-home-advantage.streamlit.app/) in order. Open it ten minutes early and wake it if needed. Start with **All seasons**. Keep the local app and the executed Keras notebook ready. The slides follow the same order and include the script in the speaker notes. The green instructions in the speaking script are cues for the presenter.
 
 **Demo.** In class, change the home odds live in section 05. For the match replay, use the app or click the video on slide 10 in PowerPoint slide show mode. The recording is silent so Adam can speak over it. If needed, play the MP4 separately. The score appears just after the ten-second mark.
 

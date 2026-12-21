@@ -6,7 +6,7 @@
 
 Across 2,660 games the home side won 43.4% and the away side won 32.9%. In the final season, the selected logistic model got one more call right than the market but had slightly larger probability error. We found no convincing advantage over market prices.
 
-[PowerPoint with embedded demo](talk/Home-Advantage.pptx) · [Speaking script (PDF)](talk/Speaking-Script.pdf) · [Match replay (MP4)](talk/Match-Replay.mp4)
+[PowerPoint with embedded demo](talk/Home-Advantage.pptx) · [Slides (PDF)](talk/Home-Advantage.pdf) · [Speaking script (PDF)](talk/Speaking-Script.pdf) · [Match replay (MP4)](talk/Match-Replay.mp4)
 
 ## Try it in one minute
 
