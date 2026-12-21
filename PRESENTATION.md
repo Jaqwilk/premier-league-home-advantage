@@ -1,34 +1,84 @@
 # Ten-minute presentation guide
 
-[Open the live app](https://premier-league-home-advantage.streamlit.app/) ten minutes early. Wake it if needed. Keep a working local copy and the executed notebook open. Start with **All seasons**. Use these as speaking notes and adapt the wording.
+[PowerPoint with video](talk/Home-Advantage.pptx) · [Speaking script, one page per person](talk/Speaking-Script.pdf) · [40-second match replay](talk/Match-Replay.mp4)
 
-## Natan · 0 to 3 minutes
+Present from the [Streamlit website](https://premier-league-home-advantage.streamlit.app/) in order. Open it ten minutes early and wake it if needed. Start with **All seasons**. Keep the local app and the executed Keras notebook ready. The slides follow the same order and include the script in the speaker notes. The green instructions in the PDF are cues for the presenter.
 
-**0–1 | Question.** “If I tell you which team is playing at home, how much do you already know? We expected home teams to score and win more. We also expected a market with access to squad news to beat a forecast based on just five matches.”
+**Demo.** In class, change the home odds live in section 05. For the match replay, use the app or click the video on slide 10 in PowerPoint slide show mode. The recording is silent so Adam can speak over it. If needed, play the MP4 separately. The score appears about 30 seconds in.
 
-Point to the percentages. Home sides won 43.4% of games. That is more than away sides at 32.9%, yet still below half because 23.6% were draws.
+## Natan
 
-**1–3 | Data.** Open the data panel. Show one row. Explain that each team plays the other 19 at home once. That gives 20 × 19 = 380 games per season. Seven seasons give 2,660. Show the difference between goals, results and closing prices. Explain why sorting day-first dates matters for recent form. A file with 380 rows could still have a duplicate. We checked every home–away pairing and compared the dates and scores to a second archive.
+### 01 The two questions (0:00–1:00)
 
-## Yehor · 3 to 6 minutes
+*Open the website and start with All seasons.*
 
-**3–5 | Evidence.** Change the season to 2020/21. Home sides won 144 games and visitors won 153. Hosts still scored four more goals in total. Winning by a large margin counts as just one win. Return to **All seasons**.
+Imagine that two teams are about to play. I tell you only one thing. One of them is playing at home. Would you pick that team to win? We are Natan, Yehor and Adam. We asked two questions. Do home teams win more often than away teams? And can we predict a home win better than the betting market? We expected a home advantage. We also expected the market to be hard to beat with just five recent results.
 
-Point to the two bars comparing 2020/21 with the rest. “The home scoring gap shrank from 0.275 goals per game in the other seasons to 0.011. Crowd restrictions may be part of the story. We cannot tell how much they mattered from these scores alone.”
+### 02 Our match data (1:00–2:10)
 
-“Across the seven seasons, home teams won 43.4% of all games. Exclude draws and the home share rises to 56.9%. The binomial test checks that against 50%. The chi-square test checks all three outcome shares together. The paired t-test compares goals in each match. All three p-values are below 0.05.”
+*Show one match in section 02. Point to the date, teams and score.*
 
-**5–6 | Forecasts.** Show the accuracy chart, then open **Exact scores**. “The baseline always uses the training home-win rate. The other models use odds, form or both. We picked a model before seeing the final season. Accuracy counts correct decisions. Brier score measures how close each probability came to the outcome. Lower is better.”
+We used seven full Premier League seasons, from 2019/20 to 2025/26. Each season has twenty teams. Each one plays nineteen games at home. That gives us 380 games per season and 2,660 in total. We downloaded one file per season from Football-Data. The dates use the day first. Reading them the wrong way could put a later game before an earlier one. We fixed the order in Python and removed extra spaces from team names. Then we checked that each home and away pair appeared once per season. Why check this? A file can have 380 rows and still have a missing game if another game appears twice. We also checked every date and score against a second source, OpenFootball. All of them matched.
 
-## Adam · 6 to 10 minutes
+### 03 What we knew before kick-off (2:10–3:00)
 
-**6–7 | Keras.** “The selected odds-only model got 241 right against 240 for the market. Its probability error was slightly higher. Combining odds and form gave the smallest test error by a tiny margin. Keras scored 0.215810 against 0.215201 for the selected logistic model. Extra flexibility did little with the same single input.” Show the learning curve. The validation line shows no sustained rise.
+*Use City’s last five games as an example. Hand over to Yehor.*
 
-**7–8:30 | Live demo.** Use **Replay a match**. Keep Man City at home and Liverpool away. Point to the five previous results for each side. “City averaged 2.4 points per game and Liverpool 0.6. Our combined forecast was 49.74%, just below the cutoff. What do you think happened?” Press **Reveal the final score**. City won 3–0. “A model can miss one game. That is why we evaluated 380.”
+We used only information available before kick-off. We divided one by each of the three closing odds. We then adjusted the results to add up to one hundred percent. That gives the market forecast. For form, a win gives three points, a draw one and a loss zero. Four wins and a loss give twelve points in five games. That is 2.4 points per game. We compared the two teams using the difference between their averages. Now over to Yehor.
 
-If time allows, open **Enter your own odds**. Keep draw at 3.50 and away at 3.60. Change home from **2.10 to 1.75** and press Enter. The odds-only forecast rises from **45.78% to 50.52%** and crosses the decision threshold. A lower price implies a stronger home favourite.
+## Yehor
 
-**8:30–10 | Limits.** Mention one league, a single test season and the missing opponent strength in the form model. The AI cross-check expected every result to have a full-time field. Some scores were simple lists. We added support for both formats and checked all 2,660 matches again. Close with “Home advantage was visible in the scores. Recent form alone did not beat the market, and one extra correct call is too little to claim a reliable edge.”
+### 04 Home wins and away wins (3:00–4:00)
+
+*In section 03, show the results for All seasons.*
+
+Home teams won 43.4 percent of all games. Away teams won 32.9 percent. How can there be a home advantage if the home side wins less than half the time? The answer is draws. About one game in four ended in a draw. Our chi-square test showed that the three results were not equally common. To compare home and away wins directly, we left out draws. Home teams won 56.9 percent of the remaining games. Our starting idea, the null hypothesis, was that each side wins half of these games. The binomial test gave a p-value below 0.001. A gap this large would be very unlikely if both sides had equal chances.
+
+### 05 The unusual season (4:00–5:00)
+
+*Choose 2020/21, then return to All seasons.*
+
+We also compared the goals in each game. We took the home goals and subtracted the away goals. Across all seven seasons, the home team scored about a quarter of a goal more per match. We tested whether the average gap was zero. The paired t-test gave a p-value below 0.001. That supports a home advantage. But look at 2020/21. Across 380 matches, the home teams scored just four more goals in total. Away teams actually won more games that year. COVID restrictions meant fewer fans could attend. That might be one reason, but the scores alone cannot tell us what caused the change.
+
+### 06 A fair test (5:00–6:00)
+
+*Open section 04. Show which season we kept for testing.*
+
+Will the home team win? We chose logistic regression because it gives a probability for a yes or no question. At fifty percent or more we say yes. A draw or an away win counts as no. Our baseline gives every game the same chance, the home win rate in training. We trained three models on five seasons using odds, form or both. Odds alone gave the lowest error in season six. We trained again on all six seasons and saved the last one for testing. Here is Adam with the results.
+
+## Adam
+
+### 07 The final scores (6:00–6:35)
+
+*Expand Exact scores. Compare the market with Odds only.*
+
+The market got 240 games right. Our odds-only model got 241. That is one extra game. Our main measure, the Brier score, checks how close each probability was to the result. Lower is better. Our chosen model did slightly worse than the market. Adding form gave the lowest error, but only by a tiny amount.
+
+### 08 The neural network (6:35–7:00)
+
+*Point to the two lines on the Keras chart.*
+
+Our Keras network used the same odds. Both training and validation error fell overall. We saw no lasting rise in validation error, so there was no clear sign of overfitting. Keras got 240 right, one fewer than logistic regression.
+
+### 09 A real match (7:00–7:15)
+
+*Ask the audience before starting the video.*
+
+City won four of their last five games. Liverpool won one. Would you pick City at home? This replay uses both odds and form.
+
+### 10 Match replay and live demo (7:15–8:30)
+
+*Play slide 10 or show the replay in section 05. Then open Enter your own odds on the website. Change Home win from 2.10 to 1.75 and press Enter. Keep draw at 3.50 and away at 3.60.*
+
+City averaged 2.4 points per game. Liverpool averaged 0.6. Our model gave City 49.74 percent. The market gave them 50.20 percent. They were close, but on different sides of fifty percent. What happened? City won three nil. The model missed this one.
+
+Now I will change only the home price in the odds calculator. A lower price means the market sees a home win as more likely. The odds-only forecast rises from 45.78 to 50.52 percent. It now predicts a home win.
+
+### 11 Our answer (8:30–10:00)
+
+*Return to section 06. Leave time for questions.*
+
+So, did home teams have an advantage? Yes. They won more often and scored more goals. Did we beat the market? We have no clear evidence of that. The biggest surprise was 2020/21. Home teams scored more goals in total but won fewer games. We tested our forecasts on one season in one league. Our form measure also ignores how strong the opponents were. Next time we would test more seasons. We also learned to check AI suggestions. One piece of code expected all scores in the same format. Some scores were simple lists. We fixed the code to read both formats and checked all 2,660 games again. Thank you. What would you like to ask us?
 
 ## Where to look in the code
 

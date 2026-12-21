@@ -6,6 +6,8 @@
 
 Across 2,660 games the home side won 43.4% and the away side won 32.9%. In the final season, the selected logistic model got one more call right than the market but had slightly larger probability error. We found no convincing advantage over market prices.
 
+[PowerPoint with embedded demo](talk/Home-Advantage.pptx) · [Speaking script (PDF)](talk/Speaking-Script.pdf) · [Match replay (MP4)](talk/Match-Replay.mp4)
+
 ## Try it in one minute
 
 1. In section 03 choose **2020/21**. Compare the home and away win counts. The season selector changes the first two charts and summary table. The other charts compare seasons or use the full test set.
@@ -92,4 +94,4 @@ The combined model had the lowest test error, just 0.000056 below the market. Th
 | Yehor | Compiled the [season table](STATISTICS.md), compared 2020/21 with the other seasons and explained the four statistical tests. | Charts, statistical tests and forecast evaluation |
 | Adam | Documented [ten match replays and three odds calculator tests](MODEL_TESTS.md), compared Keras with logistic regression and explained the limits of the results. | Keras, live demo and limitations |
 
-AI assisted with retrieving data, writing code, training models, testing and preparing documentation. The [presentation guide](PRESENTATION.md) includes a ten-minute walkthrough and practice questions for everyone.
+AI assisted with retrieving data, writing code, training models, testing, documentation and presentation materials. The [presentation guide](PRESENTATION.md) includes a ten-minute walkthrough and practice questions for everyone.

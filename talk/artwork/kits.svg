@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 680 280">
+<title>Sky blue home shirt and red away shirt</title>
+<defs><g id="shirt">
+<path d="M95 27L55 41 6 116 60 146 84 114 81 249Q150 262 219 249L216 114 240 146 294 116 245 41 205 27 188 20Q150 42 112 20Z"/>
+<path d="M55 41L84 114 81 249 101 252 96 113Z M245 41L216 114 219 249 199 252 204 113Z" fill="#062637" opacity=".21"/>
+<path d="M55 41L35 71 80 50 119 35 95 27Z M245 41L265 71 220 50 181 35 205 27Z" opacity=".15" fill="white"/>
+<path d="M111 20Q150 40 189 20L198 24Q150 96 102 24Z" fill="#0c3741"/>
+<path d="M105 23Q150 89 195 23 M10 109L64 139M290 109L236 139" fill="none" stroke="#eefff7" stroke-width="9"/>
+<path d="M104 236Q160 242 197 236" fill="none" stroke="#042c37" stroke-width="2" opacity=".3"/>
+<path d="M174 81H196V99Q186 117 174 99Z" fill="#fff" opacity=".8"/>
+</g></defs>
+<use xlink:href="#shirt" x="5" fill="#77c9f3"/><use xlink:href="#shirt" x="375" fill="#ee5155"/>
+</svg>

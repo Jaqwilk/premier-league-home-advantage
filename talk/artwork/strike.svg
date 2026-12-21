@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 500">
+<title>Football in flight</title>
+<g fill="none" stroke-linecap="round"><path d="M22 455 Q170 234 441 113" stroke="#11796b" stroke-width="42"/><path d="M49 474 Q200 248 447 124" stroke="#61d6a5" stroke-width="10"/><path d="M49 360 Q210 140 465 90" stroke="#45af97" stroke-width="23"/><path d="M72 287 Q219 103 445 70" stroke="#feb787" stroke-width="7"/><path d="M171 380L207 340M242 305L290 264" stroke="#e0f9cb" stroke-width="6"/></g>
+<g transform="translate(356 160) rotate(-17)">
+<circle r="144" fill="#a2e3c9" stroke="#062733" stroke-width="7"/>
+<circle cx="10" cy="-12" r="129" fill="#f3fff2"/>
+<path d="M0 -64L61 -20 38 53H-38L-61 -20ZM0 -143Q38 -144 70 -125L47 -99H-47L-70 -125Q-44 -142 0 -143M135 -49L107 -67 84 8 117 48 141 26Q149 -10 135 -49M-135 -49L-107 -67 -84 8 -117 48 -141 26Q-149 -10 -135 -49M65 130L79 95 0 73 -79 95 -65 130Q-18 159 0 141Q36 145 65 130" fill="#083842"/>
+<path d="M0 -60V-104M58 -19L97 -32M-59 -19L-97 -32M38 52L68 93M-38 52L-68 93M47 -99L107 -67M-47 -99L-107 -67M117 48L78 96M-117 48L-78 96" stroke="#083842" stroke-width="5" fill="none"/>
+</g></svg>

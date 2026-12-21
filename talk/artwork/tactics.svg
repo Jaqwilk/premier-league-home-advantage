@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 510 510">
+<title>Football tactics board with a passing route</title>
+<defs><pattern id="grass" patternUnits="userSpaceOnUse" width="60" height="88"><path fill="#09634f" d="M0 0H60V88H0Z"/><path fill="#0c755e" d="M0 0H60V44H0Z"/></pattern></defs>
+<g transform="rotate(9 255 255)">
+<rect x="76" y="43" width="360" height="446" rx="21" fill="#cfe2d9"/>
+<rect x="66" y="29" width="360" height="446" rx="21" fill="#103b40"/>
+<rect x="77" y="41" width="338" height="422" rx="12" fill="url(#grass)"/>
+<g stroke="#acefd0" stroke-width="2.5" fill="none"><path d="M96 60H396V444H96ZM96 252H396M158 60V130H334V60M158 444V374H334V444M204 60V86H288V60M204 444V418H288V444"/><circle cx="246" cy="252" r="45"/><path d="M214 130Q246 166 278 130M214 374Q246 338 278 374"/></g>
+<g fill="#ffb779" stroke="#113c42" stroke-width="4"><circle cx="245" cy="90" r="13"/><circle cx="163" cy="158" r="13"/><circle cx="290" cy="146" r="13"/><circle cx="201" cy="212" r="13"/><circle cx="330" cy="226" r="13"/><circle cx="244" cy="298" r="13"/></g>
+<path d="M149 315Q232 281 278 215Q322 158 358 168Q342 99 270 74" stroke="#fff9cd" fill="none" stroke-width="5" stroke-dasharray="10 8"/><path d="M279 89L260 69L288 67" stroke="#fff9cd" stroke-width="5" fill="none"/>
+<g fill="#e9fff0" stroke="#0b4139" stroke-width="4"><circle cx="252" cy="409" r="13"/><circle cx="149" cy="315" r="13"/><circle cx="278" cy="215" r="13"/><circle cx="358" cy="168" r="13"/><circle cx="333" cy="336" r="13"/><circle cx="146" cy="249" r="13"/></g>
+<path d="M199 47V24H223Q246 -4 269 24H293V47Z" fill="#7cd3ac" stroke="#123b3f" stroke-width="4"/><circle cx="246" cy="26" r="5" fill="#123b3f"/></g></svg>
